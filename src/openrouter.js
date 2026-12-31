@@ -1,3 +1,5 @@
+import { median } from "./aggregate.js";
+
 const BASE = "https://openrouter.ai/api/v1";
 const headers = (env) => ({ Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, "Content-Type": "application/json", "X-Title": "Token Index" });
 export const MAX_OUTPUT = 6000;
@@ -8,7 +10,7 @@ export async function modelPrice(env, id) {
   const p = ((await r.json()).data?.endpoints ?? []).map((e) => [Number(e.pricing?.prompt), Number(e.pricing?.completion)]).filter(([a, b]) => a > 0 && b > 0);
   if (!p.length) throw new Error(`price ${id}: no paid endpoint`);
   const a = p.map((x) => x[0]), b = p.map((x) => x[1]);
-  return { prompt_min: Math.min(...a), completion_min: Math.min(...b), prompt_max: Math.max(...a), completion_max: Math.max(...b) };
+  return { prompt_mid: median(a), completion_mid: median(b), prompt_max: Math.max(...a), completion_max: Math.max(...b) };
 }
 
 export async function ask(env, model, prompt) {

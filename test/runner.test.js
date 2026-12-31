@@ -7,7 +7,7 @@ import { daily, spend, startRun, tick } from "../src/runner.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8"));
+  db.exec(["0001_init", "0002_mid_prices"].map((f) => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8")).join("\n"));
   const prepare = (sql, args = []) => ({
     bind: (...a) => prepare(sql, a),
     async all() { return { results: db.prepare(sql).all(...args) }; },
@@ -51,5 +51,18 @@ test("failing calls are tried twice, then the run closes", async () => {
   await daily(env);
   for (let i = 0; i < 40; i++) await tick(env);
   assert.equal(calls, 150); assert.equal(count(env, "error"), 75);
-  assert.equal(env.DB.raw.prepare("SELECT status FROM runs").get().status, "done");
+  assert.equal(env.DB.raw.prepare("SELECT status FROM runs").get().status, "failed");
+});
+test("first tick starts by itself; small price moves do not start a run", async () => {
+  const env = setup("2");
+  await tick(env);
+  assert.equal(count(env, "pending"), 75);
+  for (let i = 0; i < 20; i++) await tick(env);
+  const monday = new Date("2027-01-11T05:07:00Z");
+  env.DB.raw.exec("UPDATE prices SET prompt_mid = prompt_mid * 1.05");
+  await daily(env, monday);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM runs").get().n, 1);
+  env.DB.raw.exec("UPDATE prices SET prompt_mid = prompt_mid * 2");
+  await daily(env, new Date("2027-01-12T05:07:00Z"));
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM runs").get().n, 2);
 });

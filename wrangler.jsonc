@@ -15,5 +15,5 @@
   // UTC. First: daily price check (and the weekly run on Thursday). Second: works through open jobs.
   "triggers": { "crons": ["7 5 * * *", "*/5 * * * *"] },
   // BUDGET_EUR_PER_DAY is a hard stop. MEASURE must be "on" before any paid call is made.
-  "vars": { "BUDGET_EUR_PER_DAY": "2", "MEASURE": "off" }
+  "vars": { "BUDGET_EUR_PER_DAY": "2", "MEASURE": "on" }
 }

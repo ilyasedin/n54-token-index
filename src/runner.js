@@ -19,25 +19,31 @@ export async function startRun(env, reason) {
   return run.id;
 }
 
+const moved = (a, b) => Math.abs(b - a) > a * 0.1;
+
 export async function daily(env, now = new Date()) {
   const today = day(now);
   try { await env.DB.prepare("INSERT OR REPLACE INTO fx VALUES (?, ?)").bind(today, await usdPerEur()).run(); }
   catch (e) { console.warn(e.message); } // the last known rate stays in use
-  const old = (await env.DB.prepare("SELECT model_id, prompt_min, completion_min FROM prices p WHERE day = (SELECT MAX(day) FROM prices WHERE model_id = p.model_id AND day < ?)").bind(today).all()).results;
+  const old = (await env.DB.prepare("SELECT model_id, prompt_mid, completion_mid FROM prices p WHERE day = (SELECT MAX(day) FROM prices WHERE model_id = p.model_id AND day < ?)").bind(today).all()).results;
   let changed = false;
   for (const m of MODELS) {
     try {
       const p = await modelPrice(env, m.id);
-      await env.DB.prepare("INSERT OR REPLACE INTO prices VALUES (?,?,?,?,?,?)").bind(m.id, today, p.prompt_min, p.completion_min, p.prompt_max, p.completion_max).run();
+      await env.DB.prepare("INSERT OR REPLACE INTO prices VALUES (?,?,?,?,?,?)").bind(m.id, today, p.prompt_mid, p.completion_mid, p.prompt_max, p.completion_max).run();
       const o = old.find((x) => x.model_id === m.id);
-      if (!o || o.prompt_min !== p.prompt_min || o.completion_min !== p.completion_min) changed = true;
+      if (!o || moved(o.prompt_mid, p.prompt_mid) || moved(o.completion_mid, p.completion_mid)) changed = true;
     } catch (e) { console.warn(e.message); }
   }
-  if (now.getUTCDay() === 4) await startRun(env, "weekly");
-  else if (changed) await startRun(env, "price change or new model");
+  if (now.getUTCDay() === 4) return startRun(env, "weekly");
+  // Small moves between providers are noise. At most one extra run every 3 days, to protect the budget.
+  const recent = await env.DB.prepare("SELECT 1 AS x FROM runs WHERE started_at > ?").bind(new Date(now - 3 * 864e5).toISOString()).first();
+  if (changed && !recent) await startRun(env, "price change or new model");
 }
 
 export async function tick(env, now = new Date()) {
+  // First start after MEASURE is switched on: do not wait for the next morning.
+  if (!(await env.DB.prepare("SELECT 1 AS x FROM runs LIMIT 1").first())) return daily(env, now);
   const run = await env.DB.prepare("SELECT id, started_at FROM runs WHERE status = 'open'").first();
   if (!run) return;
   // A job left 'running' for 20 minutes was cut off. A run older than 3 days is closed with what it has.
@@ -89,6 +95,11 @@ async function finish(env, runId) {
   const jobs = (await env.DB.prepare("SELECT model_id, task_id, status, cost_eur, passed FROM jobs WHERE run_id = ?").bind(runId).all()).results;
   if (!jobs.length || jobs.some((j) => j.status === "pending" || j.status === "running")) return;
   const res = aggregate(jobs);
+  // Never publish a run that mostly broke (wrong key, empty balance, outage).
+  if (jobs.filter((j) => j.status === "done").length < jobs.length * 0.7) {
+    await env.DB.prepare("UPDATE runs SET status = 'failed', finished_at = ? WHERE id = ?").bind(new Date().toISOString(), runId).run();
+    return;
+  }
   await env.DB.batch([
     env.DB.prepare("INSERT OR REPLACE INTO results SELECT ?, json_extract(value,'$.model_id'), json_extract(value,'$.task_id'), json_extract(value,'$.cost_eur'), json_extract(value,'$.passed'), json_extract(value,'$.samples') FROM json_each(?)").bind(runId, JSON.stringify(res)),
     env.DB.prepare("UPDATE runs SET status = 'done', finished_at = ?, index_eur = ? WHERE id = ?").bind(new Date().toISOString(), indexOf(res, TASKS.map((t) => t.id)), runId),
