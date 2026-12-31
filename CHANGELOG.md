@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.2 — 2026-12-31
+- `/api/usage` reports the AI tokens used, for the project dashboard on n54.be.
+
 ## v0.4.1 — 2026-12-31
 - New address: index.n54.be. The workers.dev address is switched off.
 
