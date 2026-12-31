@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Index</title>
+<meta name="description" content="What the same everyday task costs on different AI models.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap mast"><div><h1>Token Index</h1><p class="tagline">What the same everyday task costs on different AI models.</p></div><div class="meta"><span class="sample" id="sample" hidden>Sample data</span><span class="muted">Last updated <time id="updated">–</time></span></div></div></header>
+<main class="wrap">
+<p id="problem" role="alert" hidden>The figures could not be loaded. Please try again in a minute.</p>
+<div class="story">
+<div><div class="metric"><div class="label">Index now</div><div class="number" id="index">–</div><p class="delta" id="delta"></p><p class="muted">Cost to run all five tasks 1,000 times, each on the cheapest model that passed it.</p></div>
+<div class="leader"><div class="label">Cheapest model that passes all five</div><strong id="leader">–</strong><p class="muted" id="leader-note"></p></div></div>
+<figure class="chart"><figcaption><h2>Index over time</h2><p class="muted">Euros per 1,000 runs of the basket</p></figcaption><svg id="trend" role="img" aria-label="Index over time" height="224"></svg><details><summary>See all values</summary><ol id="weeks"></ol></details></figure>
+</div>
+<section id="comparison" class="comparison"><div class="section-head"><h2>Compare task prices</h2><p class="muted">Euros per 1,000 runs. Coral marks the lowest price that passed.</p></div>
+<div class="matrix"><table id="matrix" aria-label="Task prices and results"></table></div>
+<div class="mobile-rates"><label for="task">Choose a task</label><select id="task"></select><ol id="rates" class="rates"></ol></div></section>
+<div class="support"><section id="method"><h2>How we measure</h2><p>Every model gets the same five tasks, three times each. We take the middle price of the three, as billed, and convert it to euros at the European Central Bank rate.</p><p>Fixed rules in code check each answer. A model passes a task when most of its answers are right. Measured every week, and again when a price changes.</p></section>
+<section id="api"><h2>Free API</h2><p>No key needed, up to 60 requests a minute.</p><pre><code>GET /v1/index
+GET /v1/history
+GET /v1/results</code></pre><p class="muted">Add .csv to history or results for a spreadsheet file.</p></section></div>
+</main>
+<footer><div class="wrap footer-inner"><span>Token Index</span><span>All prices in euros, without VAT</span></div></footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "n54-token-index",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "dev": "wrangler dev --local --test-scheduled" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

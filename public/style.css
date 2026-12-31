@@ -1,0 +1,29 @@
+:root{color-scheme:light;--bg:#f8f8f6;--ink:#212322;--muted:#555a57;--line:#cfd1cd;--coral:#a5392d;--tint:#faebe7;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(1200px,calc(100% - 96px));margin:auto}header{border-top:5px solid var(--coral);border-bottom:1px solid var(--line)}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:27px 0 23px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1;letter-spacing:-.065em}
+h2{font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.15;letter-spacing:-.035em}
+.tagline{margin-top:9px}.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sample{color:var(--coral);background:var(--tint);padding:4px 10px;font-weight:700}
+main.wrap{padding-top:32px}.muted{color:var(--muted)}.label{font-weight:650;color:var(--muted)}
+.number{font-size:clamp(3.1rem,7vw,6.7rem);line-height:1;letter-spacing:-.075em;font-weight:650;font-variant-numeric:tabular-nums;margin:5px 0 8px}
+.delta{color:var(--coral);font-weight:700;margin-bottom:6px}.leader strong{display:block;font-size:clamp(1.45rem,3vw,2.2rem);letter-spacing:-.04em;margin:4px 0}.leader strong span{margin-left:8px}.leader p+p{margin-top:4px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}thead th{border-top:1px solid var(--line)}th:first-child{width:25%}td strong{display:block;font-variant-numeric:tabular-nums}.best{background:var(--tint);color:var(--coral)}.fail,.pass{display:inline-block;font-weight:500}.fail{color:var(--muted)}
+.mobile-rates{display:none}.rates{list-style:none;padding:0;margin:0}.rates li{display:grid;grid-template-columns:1fr auto minmax(65px,auto);align-items:center;gap:12px;min-height:55px;padding:9px 12px;border-top:1px solid var(--line)}.rates li strong{font-variant-numeric:tabular-nums}.rates li span:last-child{text-align:right}
+.chart{min-width:0}.chart svg{display:block;width:100%;overflow:hidden;margin-top:8px}.chart text{fill:var(--muted);font:14px system-ui}.chart summary{width:fit-content;cursor:pointer;min-height:44px;padding:9px 0}.chart ol{columns:2;padding-left:28px}.chart li{break-inside:avoid}
+.support{display:grid;grid-template-columns:1fr 1fr;gap:40px;border-top:1px solid var(--line);margin:38px 0;padding-top:24px}.support p{margin-top:10px;max-width:54ch}
+pre{margin:12px 0 0;padding:14px;border:1px solid var(--line);font:16px/1.5 var(--mono);white-space:pre-wrap}
+footer{padding:18px 0 26px;border-top:1px solid var(--line);color:var(--muted)}.footer-inner{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--muted);min-height:48px;width:100%;margin:7px 0 13px;padding:0 6px}
+:focus-visible{outline:2px solid var(--coral);outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:850px){.wrap{width:calc(100% - 48px)}.matrix{display:none}.mobile-rates{display:block}.section-head{display:block}.section-head p{margin-top:6px}}
+@media(max-width:600px){.wrap{width:calc(100% - 36px)}.mast,.support{display:block}.meta{margin-top:17px}.support section+section{margin-top:25px}.chart ol{columns:1}main.wrap{padding-top:23px}}
+
+body{--bg:#fbfaf7}header .mast{padding-block:26px}.mast h1,.number,h2{font-family:Georgia,serif}.mast h1{letter-spacing:-.045em}.story{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.35fr);gap:clamp(22px,6vw,88px);padding-bottom:23px;border-bottom:1px solid var(--line)}.story .leader{border-top:1px solid var(--line);margin-top:21px;padding-top:13px}.story .chart{border-top:2px solid var(--ink);padding-top:16px}.comparison{margin-top:27px}.comparison td,.comparison th{border-bottom:1px solid var(--line)}
+@media(max-width:700px){.story{grid-template-columns:1fr;gap:21px}.story .chart{padding-top:13px}}
+
+.scroll{overflow-x:auto}.missing{color:var(--muted)}.up{color:var(--ink)}[hidden]{display:none!important}
+button{font:inherit;min-height:44px;padding:0 16px;margin:14px 0;border:1px solid var(--ink);background:none;color:var(--ink)}
+.scroll table{table-layout:auto}

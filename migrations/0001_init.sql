@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, started_at TEXT NOT NULL, finished_at TEXT, status TEXT NOT NULL DEFAULT 'open', reason TEXT NOT NULL, index_eur REAL);
+CREATE UNIQUE INDEX IF NOT EXISTS one_open_run ON runs(status) WHERE status = 'open';
+CREATE TABLE IF NOT EXISTS jobs (id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL REFERENCES runs(id), model_id TEXT NOT NULL, task_id TEXT NOT NULL, rep INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0, claimed_at TEXT, cost_eur REAL, passed INTEGER, tokens_in INTEGER, tokens_out INTEGER, answer TEXT, error TEXT, UNIQUE (run_id, model_id, task_id, rep));
+CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status, id);
+CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL, day TEXT NOT NULL, reserved_eur REAL NOT NULL, cost_eur REAL);
+CREATE INDEX IF NOT EXISTS calls_day ON calls(day);
+CREATE TABLE IF NOT EXISTS prices (model_id TEXT NOT NULL, day TEXT NOT NULL, prompt_min REAL NOT NULL, completion_min REAL NOT NULL, prompt_max REAL NOT NULL, completion_max REAL NOT NULL, PRIMARY KEY (model_id, day));
+CREATE TABLE IF NOT EXISTS fx (day TEXT PRIMARY KEY, usd_per_eur REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS results (run_id INTEGER NOT NULL REFERENCES runs(id), model_id TEXT NOT NULL, task_id TEXT NOT NULL, cost_eur REAL, passed INTEGER, samples INTEGER NOT NULL, PRIMARY KEY (run_id, model_id, task_id));
+CREATE TABLE IF NOT EXISTS alerts (day TEXT PRIMARY KEY);
