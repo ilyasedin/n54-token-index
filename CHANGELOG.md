@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.1 — 2026-12-31
+- New address: index.n54.be. The workers.dev address is switched off.
+
 ## v0.4.0 — 2026-12-31
 Harder tasks (basket 2027-2), used from the next run.
 - Contract: three parts that overrule each other, six calculated answers.

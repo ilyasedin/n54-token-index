@@ -2,7 +2,8 @@
   "name": "n54-token-index",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": false,
+  "routes": [{ "pattern": "index.n54.be", "custom_domain": true }],
   "preview_urls": false,
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "d1_databases": [
