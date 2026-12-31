@@ -14,15 +14,17 @@ export async function modelPrice(env, id) {
 }
 
 export async function ask(env, model, prompt) {
+  const t0 = Date.now();
   const r = await fetch(`${BASE}/chat/completions`, {
     method: "POST", headers: headers(env), signal: AbortSignal.timeout(150000),
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], max_tokens: MAX_OUTPUT }),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`); // never store the body: it may echo account details
   const j = await r.json();
+  const ms = Date.now() - t0; // full wait: from the question to the last word
   const cost = j.usage?.cost;
   if (typeof cost !== "number" || !(cost > 0)) throw new Error("no cost in response");
-  return { text: String(j.choices?.[0]?.message?.content ?? ""), costUsd: cost, tokensIn: j.usage.prompt_tokens ?? null, tokensOut: j.usage.completion_tokens ?? null };
+  return { ms, text: String(j.choices?.[0]?.message?.content ?? ""), costUsd: cost, tokensIn: j.usage.prompt_tokens ?? null, tokensOut: j.usage.completion_tokens ?? null };
 }
 
 export async function usdPerEur() {

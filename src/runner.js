@@ -81,8 +81,8 @@ async function oneJob(env, runId, fx, prices, today) {
     const eur = a.costUsd / fx;
     await env.DB.batch([
       env.DB.prepare("UPDATE calls SET cost_eur = ? WHERE id = ?").bind(eur, call.id),
-      env.DB.prepare("UPDATE jobs SET status = 'done', cost_eur = ?, passed = ?, tokens_in = ?, tokens_out = ?, answer = ?, error = NULL WHERE id = ?")
-        .bind(eur, task.check(a.text) ? 1 : 0, a.tokensIn, a.tokensOut, a.text.slice(0, 4000), job.id),
+      env.DB.prepare("UPDATE jobs SET status = 'done', cost_eur = ?, passed = ?, tokens_in = ?, tokens_out = ?, ms = ?, answer = ?, error = NULL WHERE id = ?")
+        .bind(eur, task.check(a.text) ? 1 : 0, a.tokensIn, a.tokensOut, a.ms, a.text.slice(0, 4000), job.id),
     ]);
   } catch (e) { await fail(env, job, e.message); } // the reservation stays counted as spent
   return true;
@@ -92,7 +92,7 @@ const fail = (env, job, msg, final = false) => env.DB.prepare("UPDATE jobs SET s
   .bind(final || job.attempts >= MAX_ATTEMPTS ? "error" : "pending", String(msg).slice(0, 200), job.id).run();
 
 async function finish(env, runId) {
-  const jobs = (await env.DB.prepare("SELECT model_id, task_id, status, cost_eur, passed FROM jobs WHERE run_id = ?").bind(runId).all()).results;
+  const jobs = (await env.DB.prepare("SELECT model_id, task_id, status, cost_eur, passed, ms, tokens_out FROM jobs WHERE run_id = ?").bind(runId).all()).results;
   if (!jobs.length || jobs.some((j) => j.status === "pending" || j.status === "running")) return;
   const res = aggregate(jobs);
   // Never publish a run that mostly broke (wrong key, empty balance, outage).
@@ -101,7 +101,7 @@ async function finish(env, runId) {
     return;
   }
   await env.DB.batch([
-    env.DB.prepare("INSERT OR REPLACE INTO results SELECT ?, json_extract(value,'$.model_id'), json_extract(value,'$.task_id'), json_extract(value,'$.cost_eur'), json_extract(value,'$.passed'), json_extract(value,'$.samples') FROM json_each(?)").bind(runId, JSON.stringify(res)),
+    env.DB.prepare("INSERT OR REPLACE INTO results (run_id, model_id, task_id, cost_eur, passed, samples, ms, tokens_out) SELECT ?, json_extract(value,'$.model_id'), json_extract(value,'$.task_id'), json_extract(value,'$.cost_eur'), json_extract(value,'$.passed'), json_extract(value,'$.samples'), json_extract(value,'$.ms'), json_extract(value,'$.tokens_out') FROM json_each(?)").bind(runId, JSON.stringify(res)),
     env.DB.prepare("UPDATE runs SET status = 'done', finished_at = ?, index_eur = ? WHERE id = ?").bind(new Date().toISOString(), indexOf(res, TASKS.map((t) => t.id)), runId),
   ]);
 }

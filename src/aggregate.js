@@ -5,6 +5,8 @@ export function median(list) {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
 
+const mid = (list, key) => { const m = median(list.map((j) => j[key]).filter((v) => v != null)); return m == null ? null : Math.round(m); };
+
 // jobs -> one row per model and task: median cost, pass by majority. Fewer than 2 good samples = no result.
 export function aggregate(jobs) {
   const groups = new Map();
@@ -18,6 +20,8 @@ export function aggregate(jobs) {
     return {
       model_id, task_id, samples: ok.length,
       cost_eur: enough ? median(ok.map((j) => j.cost_eur)) : null,
+      ms: enough ? mid(ok, "ms") : null,
+      tokens_out: enough ? mid(ok, "tokens_out") : null,
       passed: enough ? (ok.filter((j) => j.passed).length * 2 > ok.length ? 1 : 0) : null,
     };
   });

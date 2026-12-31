@@ -7,7 +7,7 @@ import { daily, spend, startRun, tick } from "../src/runner.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
-  db.exec(["0001_init", "0002_mid_prices"].map((f) => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8")).join("\n"));
+  db.exec(["0001_init", "0002_mid_prices", "0003_time_tokens"].map((f) => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8")).join("\n"));
   const prepare = (sql, args = []) => ({
     bind: (...a) => prepare(sql, a),
     async all() { return { results: db.prepare(sql).all(...args) }; },
@@ -34,7 +34,7 @@ test("a whole run finishes once and stores results", async () => {
   for (let i = 0; i < 20; i++) await tick(env);
   assert.equal(calls, 75); assert.equal(count(env, "done"), 75);
   const r = env.DB.raw.prepare("SELECT * FROM results WHERE task_id = 'code'").all();
-  assert.equal(r.length, 5); assert.ok(r.every((x) => x.passed === 1 && Math.abs(x.cost_eur - 0.0008) < 1e-9));
+  assert.equal(r.length, 5); assert.ok(r.every((x) => x.passed === 1 && x.tokens_out === 5 && x.ms >= 0 && Math.abs(x.cost_eur - 0.0008) < 1e-9));
   assert.equal(env.DB.raw.prepare("SELECT index_eur FROM runs").get().index_eur, null); // other tasks failed
   assert.ok(Math.abs((await spend(env)).today - 0.06) < 1e-9);
 });
