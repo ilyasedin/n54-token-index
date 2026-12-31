@@ -3,7 +3,7 @@
 What the same everyday task costs on different AI models. A fixed basket of 5 tasks runs on 5 models through OpenRouter; code checks each answer; the site and a free read-only API show the prices in euros per 1,000 runs.
 
 - Address: https://index.n54.be
-- Status: v0.4.2, sample data until the first real run is finished. Not indexed by search engines (`public/_headers`).
+- Status: v0.5.0, sample data until the first real run is finished. Not indexed by search engines (`public/_headers`).
 - Page: `public/`. Worker: `src/`. Database: Cloudflare D1 `n54-token-index-db`, schema in `migrations/`.
 
 ## Method

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0 — 2026-12-31
+- Own icon for the browser and the phone home screen.
+- Short opening animation, once per visit. Skipped for people who ask for less motion.
+
 ## v0.4.2 — 2026-12-31
 - `/api/usage` reports the AI tokens used, for the project dashboard on n54.be.
 

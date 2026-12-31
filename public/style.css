@@ -37,3 +37,9 @@ button{font:inherit;min-height:44px;padding:0 16px;margin:14px 0;border:1px soli
 @media(max-width:700px){.winners{grid-template-columns:1fr;gap:0;padding-bottom:0}.winners>div{padding:12px 0;border-top:1px solid var(--line)}.winners>div:first-child{border-top:0;padding-top:0}
 .news li{grid-template-columns:1fr}.news p{grid-column:1}.more ol#weeks{columns:2}
 .models thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.models tr{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 8px;padding:12px 0;border-top:1px solid var(--line)}.models th,.models td{border:0;padding:2px 4px}.models tbody th{grid-column:1/-1;width:auto}.models td::before{content:attr(data-l);display:block;font-weight:400;font-size:14px;color:var(--muted)}}
+.splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--bg);pointer-events:none;animation:leave .35s 1.45s forwards}
+.splash svg{width:min(260px,60vw);overflow:visible}.splash path{fill:none;stroke-linecap:round;stroke-linejoin:round}.splash .base{stroke:var(--line);stroke-width:2}
+.splash .fall{stroke:var(--coral);stroke-width:5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s .1s ease-in-out forwards}
+.splash circle{fill:var(--coral);opacity:0;animation:show .2s .85s forwards}.splash p{font:700 2rem/1 Georgia,serif;letter-spacing:-.045em;opacity:0;animation:show .4s .7s forwards}
+.no-splash .splash{display:none}@keyframes draw{to{stroke-dashoffset:0}}@keyframes show{to{opacity:1}}@keyframes leave{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.splash{display:none}}
