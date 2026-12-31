@@ -8,17 +8,27 @@ const per1000 = (x) => (x == null ? null : Number((x * 1000).toPrecision(6)));
 async function load(env) {
   const history = (await env.DB.prepare("SELECT id, finished_at, index_eur FROM runs WHERE status = 'done' ORDER BY id DESC LIMIT 104").all()).results.reverse();
   if (!history.length) return sample();
-  const results = (await env.DB.prepare("SELECT model_id, task_id, cost_eur, passed, samples FROM results WHERE run_id = ?").bind(history.at(-1).id).all()).results;
+  const results = (await env.DB.prepare("SELECT model_id, task_id, cost_eur, passed, samples, ms, tokens_out FROM results WHERE run_id = ?").bind(history.at(-1).id).all()).results;
   const ids = [...new Set(results.map((r) => r.model_id))];
   return { sample: false, history, results, models: ids.map((id) => MODELS.find((m) => m.id === id) ?? { id, name: id }) };
+}
+
+// One line per model: the whole basket in one price, one time and one token count.
+function perModel(d) {
+  return d.models.map(({ id, name }) => {
+    const rows = d.results.filter((r) => r.model_id === id);
+    const sum = (k) => (rows.length === TASKS.length && rows.every((r) => r[k] != null) ? rows.reduce((a, r) => a + r[k], 0) : null);
+    const ms = sum("ms");
+    return { model: id, name, price: per1000(sum("cost_eur")), seconds: ms == null ? null : Math.round(ms / TASKS.length / 100) / 10, tokens: sum("tokens_out"), passed: rows.filter((r) => r.passed).length, tasks: TASKS.length };
+  });
 }
 
 export function views(d) {
   const base = { sample: d.sample, basket: BASKET, currency: "EUR", unit: "euros per 1,000 runs", updated: d.history.at(-1).finished_at };
   return {
-    "/v1/index": { ...base, index: per1000(d.history.at(-1).index_eur), previous: per1000(d.history.at(-2)?.index_eur) },
+    "/v1/index": { ...base, index: per1000(d.history.at(-1).index_eur), previous: per1000(d.history.at(-2)?.index_eur), models: perModel(d) },
     "/v1/history": { ...base, history: d.history.map((h) => ({ date: h.finished_at.slice(0, 10), index: per1000(h.index_eur) })) },
-    "/v1/results": { ...base, models: d.models, tasks, results: d.results.map((r) => ({ model: r.model_id, task: r.task_id, price: per1000(r.cost_eur), passed: r.passed == null ? null : !!r.passed, samples: r.samples })) },
+    "/v1/results": { ...base, models: d.models, tasks, results: d.results.map((r) => ({ model: r.model_id, task: r.task_id, price: per1000(r.cost_eur), passed: r.passed == null ? null : !!r.passed, seconds: r.ms == null ? null : r.ms / 1000, tokens: r.tokens_out ?? null, samples: r.samples })) },
   };
 }
 
@@ -47,7 +57,7 @@ export async function api(request, env, ctx, url) {
   if (url.pathname.endsWith(".csv")) {
     const d = v[url.pathname.slice(0, -4)];
     const rows = d.history ? [["date", "index_eur_per_1000", "sample"], ...d.history.map((h) => [h.date, h.index, d.sample])]
-      : [["model", "task", "price_eur_per_1000", "passed", "sample"], ...d.results.map((r) => [r.model, r.task, r.price, r.passed, d.sample])];
+      : [["model", "task", "price_eur_per_1000", "seconds", "tokens", "passed", "sample"], ...d.results.map((r) => [r.model, r.task, r.price, r.seconds, r.tokens, r.passed, d.sample])];
     res = new Response(csv(rows), { headers: { ...headers, "Content-Type": "text/csv; charset=utf-8" } });
   } else res = Response.json(v[url.pathname], { headers });
   ctx.waitUntil(cache.put(key, res.clone()));

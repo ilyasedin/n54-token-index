@@ -1,0 +1,5 @@
+[
+  {"date": "2026-12-21", "title": "Claude Opus 5.6 and Sonnet 5.6 are out", "why": "Same token prices as the versions before. Switching costs nothing extra per token.", "source": "LLM Stats", "url": "https://llm-stats.com/ai-news"},
+  {"date": "2026-12-18", "title": "Google releases Gemini Helium", "why": "A low token price: $1.50 in, $7.50 out per million. Check the price per task above before you switch.", "source": "Concentrate AI", "url": "https://concentrate.ai/blog/new-ai-models-december-2026"},
+  {"date": "2026-12-01", "title": "Gemini 4 Carbon now costs twice as much", "why": "The introductory price ended. If you use it, compare again.", "source": "BeevR", "url": "https://beevr.ai/blog/ai-model-releases-december-2026"}
+]

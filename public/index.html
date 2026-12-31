@@ -4,27 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token Index</title>
-<meta name="description" content="What the same everyday task costs on different AI models.">
+<meta name="description" content="Which AI does everyday work cheapest and fastest? Measured every week.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=0.3.0">
+<script src="/app.js?v=0.3.0" defer></script>
 </head>
 <body>
-<header><div class="wrap mast"><div><h1>Token Index</h1><p class="tagline">What the same everyday task costs on different AI models.</p></div><div class="meta"><span class="sample" id="sample" hidden>Sample data</span><span class="muted">Last updated <time id="updated">–</time></span></div></div></header>
+<header><div class="wrap mast"><div><h1>Token Index</h1><p class="tagline">Which AI does everyday work cheapest and fastest?</p></div><div class="meta"><span class="sample" id="sample" hidden>Sample data</span><span class="muted">Measured <time id="updated">–</time></span></div></div></header>
 <main class="wrap">
 <p id="problem" role="alert" hidden>The figures could not be loaded. Please try again in a minute.</p>
-<div class="story">
-<div><div class="metric"><div class="label">Index now</div><div class="number" id="index">–</div><p class="delta" id="delta"></p><p class="muted">Cost to run all five tasks 1,000 times, each on the cheapest model that passed it.</p></div>
-<div class="leader"><div class="label">Cheapest model that passes all five</div><strong id="leader">–</strong><p class="muted" id="leader-note"></p></div></div>
-<figure class="chart"><figcaption><h2>Index over time</h2><p class="muted">Euros per 1,000 runs of the basket</p></figcaption><svg id="trend" role="img" aria-label="Index over time" height="224"></svg><details><summary>See all values</summary><ol id="weeks"></ol></details></figure>
+
+<div class="winners">
+<div><div class="label">Cheapest</div><strong id="w-price">–</strong><p id="w-price-v"></p></div>
+<div><div class="label">Fastest</div><strong id="w-seconds">–</strong><p id="w-seconds-v"></p></div>
+<div><div class="label">Fewest tokens</div><strong id="w-tokens">–</strong><p id="w-tokens-v"></p></div>
 </div>
-<section id="comparison" class="comparison"><div class="section-head"><h2>Compare task prices</h2><p class="muted">Euros per 1,000 runs. Coral marks the lowest price that passed.</p></div>
+<p class="muted note">Only models that got every task right can win.</p>
+
+<section class="block"><h2>All models</h2>
+<table class="models"><thead><tr><th scope="col">Model</th><th scope="col">Price</th><th scope="col">Time</th><th scope="col">Tokens</th><th scope="col">Correct</th></tr></thead><tbody id="models"></tbody></table>
+<p class="muted note">Price: five office tasks, each done 1,000 times. Time: average wait for one answer. Tokens: what the model wrote, thinking included, for one round of five tasks.</p>
+</section>
+
+<section class="block" id="news-block" hidden><h2>AI news that matters for your choice</h2><ul id="news" class="news"></ul></section>
+
+<section class="block more"><h2>Details</h2>
+<details><summary>Prices per task</summary><p class="muted">Euros per 1,000 runs. Coral marks the lowest price that passed.</p>
 <div class="matrix"><table id="matrix" aria-label="Task prices and results"></table></div>
-<div class="mobile-rates"><label for="task">Choose a task</label><select id="task"></select><ol id="rates" class="rates"></ol></div></section>
-<div class="support"><section id="method"><h2>How we measure</h2><p>Every model gets the same five tasks, three times each. We take the middle price of the three, as billed, and convert it to euros at the European Central Bank rate.</p><p>Fixed rules in code check each answer. A model passes a task when most of its answers are right. Measured every week, and again after a clear price change.</p></section>
-<section id="api"><h2>Free API</h2><p>No key needed, up to 60 requests a minute.</p><pre><code>GET /v1/index
+<div class="mobile-rates"><label for="task">Choose a task</label><select id="task"></select><ol id="rates" class="rates"></ol></div></details>
+<details><summary>The index over time</summary><p>Now <strong id="index">–</strong> <span id="delta"></span></p><p class="muted">The five tasks 1,000 times, each on the cheapest model that passed it.</p>
+<figure class="chart"><svg id="trend" role="img" aria-label="Index over time" height="224"></svg></figure><ol id="weeks"></ol></details>
+<details><summary>How we measure</summary><p>Every model gets the same five tasks, three times each: translate an email, summarise a report, review a contract, write a code pattern and read an invoice. We take the middle value of the three. Prices are what we were billed, in euros at the European Central Bank rate.</p><p>Fixed rules in code check each answer. We measure every week, and again after a clear price change.</p></details>
+<details><summary>Free API</summary><p>No key needed, up to 60 requests a minute. Add .csv to history or results for a spreadsheet file.</p><pre><code>GET /v1/index
 GET /v1/history
-GET /v1/results</code></pre><p class="muted">Add .csv to history or results for a spreadsheet file.</p></section></div>
+GET /v1/results</code></pre></details>
+</section>
 </main>
 <footer><div class="wrap footer-inner"><span>Token Index</span><span>All prices in euros, without VAT</span></div></footer>
 </body>

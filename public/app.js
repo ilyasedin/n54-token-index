@@ -9,23 +9,45 @@ function mark(r) {
   return el("span", { className: r.passed ? "pass" : "fail", textContent: r.passed ? "✓ Pass" : "× Fail" });
 }
 
+const KINDS = {
+  price: (v) => money(v),
+  seconds: (v) => v == null ? "–" : v.toFixed(1) + " s",
+  tokens: (v) => v == null ? "–" : v.toLocaleString("en-GB"),
+};
+const SAY = { price: " for 1,000 rounds", seconds: " per answer", tokens: " per round" };
+
 function showIndex(d) {
   $("sample").hidden = !d.sample;
   $("updated").textContent = date(d.updated, true); $("updated").dateTime = d.updated;
+  const win = {}, able = d.models.filter((m) => m.passed === m.tasks);
+  for (const k in KINDS) {
+    win[k] = able.filter((m) => m[k] != null).sort((a, b) => a[k] - b[k])[0];
+    $("w-" + k).textContent = win[k]?.name ?? "No winner this time";
+    $(`w-${k}-v`).textContent = win[k] ? KINDS[k](win[k][k]) + SAY[k] : "";
+  }
+  const labels = { price: "Price", seconds: "Time", tokens: "Tokens" };
+  $("models").replaceChildren(...[...d.models].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)).map((m) => {
+    const cells = Object.keys(KINDS).map((k) => { const td = el("td", { className: win[k] === m ? "win" : "", textContent: KINDS[k](m[k]) }); td.dataset.l = labels[k]; return td; });
+    const ok = el("td", { textContent: `${m.passed} of ${m.tasks}` }); ok.dataset.l = "Correct";
+    return el("tr", {}, el("th", { scope: "row", textContent: m.name }), ...cells, ok);
+  }));
   $("index").textContent = money(d.index);
   if (d.index == null || d.previous == null) return;
   const diff = d.index - d.previous;
-  $("delta").textContent = Math.abs(diff) < 0.0005 ? "No change since the last measurement" : `${diff < 0 ? "↓" : "↑"} ${money(Math.abs(diff))} since the last measurement`;
+  $("delta").textContent = Math.abs(diff) < 0.0005 ? "(no change)" : `(${diff < 0 ? "↓" : "↑"} ${money(Math.abs(diff))} since the last measurement)`;
+}
+
+function showNews(list) {
+  $("news").replaceChildren(...list.slice(0, 3).filter((n) => /^https:\/\//.test(n.url)).map((n) => el("li", {},
+    el("span", { className: "muted", textContent: date(n.date) }),
+    el("a", { href: n.url, rel: "noopener", target: "_blank", textContent: n.title }),
+    el("p", { textContent: n.why + " " }, el("span", { className: "muted", textContent: "Source: " + n.source })))));
+  $("news-block").hidden = !list.length;
 }
 
 function showResults({ models, tasks, results }) {
   const find = (t, m) => results.find((r) => r.task === t && r.model === m);
   const best = (t) => Math.min(...results.filter((r) => r.task === t && r.passed && r.price != null).map((r) => r.price));
-  const full = models.map((m) => ({ m, rows: tasks.map((t) => find(t.id, m.id)) })).filter((x) => x.rows.every((r) => r?.passed))
-    .map((x) => ({ name: x.m.name, sum: x.rows.reduce((a, r) => a + r.price, 0) })).sort((a, b) => a.sum - b.sum);
-  $("leader").replaceChildren(full.length ? full[0].name : "None this time", ...(full.length ? [el("span", { textContent: money(full[0].sum) })] : []));
-  $("leader-note").textContent = `${full.length} of ${models.length} models passed all five tasks.`;
-
   $("matrix").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", { scope: "col", textContent: "Task" }), ...models.map((m) => el("th", { scope: "col", textContent: m.name })))),
     el("tbody", {}, ...tasks.map((t) => el("tr", {}, el("th", { scope: "row", textContent: t.name }), ...models.map((m) => {
@@ -64,3 +86,4 @@ function showHistory({ history }) {
 Promise.all(["index", "results", "history"].map((p) => get("/v1/" + p)))
   .then(([i, r, h]) => { showIndex(i); showResults(r); showHistory(h); })
   .catch(() => { $("problem").hidden = false; });
+get("/news.json").then(showNews).catch(() => {}); // the figures work without news

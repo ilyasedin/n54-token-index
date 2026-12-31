@@ -27,3 +27,13 @@ body{--bg:#fbfaf7}header .mast{padding-block:26px}.mast h1,.number,h2{font-famil
 .scroll{overflow-x:auto}.missing{color:var(--muted)}.up{color:var(--ink)}[hidden]{display:none!important}
 button{font:inherit;min-height:44px;padding:0 16px;margin:14px 0;border:1px solid var(--ink);background:none;color:var(--ink)}
 .scroll table{table-layout:auto}
+.winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-bottom:1px solid var(--line);padding-bottom:24px}
+.winners strong{display:block;font:650 clamp(1.5rem,2.8vw,2.3rem)/1.15 Georgia,serif;letter-spacing:-.03em;margin:6px 0}
+.winners p{color:var(--coral);font-weight:700}
+.note{margin-top:12px;max-width:75ch}.block{margin-top:36px}.block>h2{margin-bottom:12px}
+.models{table-layout:auto;font-variant-numeric:tabular-nums}.models th:first-child{width:36%}.models .win{color:var(--coral);background:var(--tint);font-weight:700}
+.news{list-style:none;margin:0;padding:0}.news li{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:90px 1fr;gap:4px 16px}.news p{grid-column:2}.news a{color:var(--ink);font-weight:650;text-underline-offset:3px}
+.more details{border-top:1px solid var(--line)}.more details:last-child{border-bottom:1px solid var(--line)}.more summary{min-height:48px;padding:11px 0;cursor:pointer;font-weight:650}.more details>*+*{margin-bottom:14px}.more p{max-width:75ch}.more ol#weeks{columns:3;padding-left:24px}footer{margin-top:40px}
+@media(max-width:700px){.winners{grid-template-columns:1fr;gap:0;padding-bottom:0}.winners>div{padding:12px 0;border-top:1px solid var(--line)}.winners>div:first-child{border-top:0;padding-top:0}
+.news li{grid-template-columns:1fr}.news p{grid-column:1}.more ol#weeks{columns:2}
+.models thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.models tr{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 8px;padding:12px 0;border-top:1px solid var(--line)}.models th,.models td{border:0;padding:2px 4px}.models tbody th{grid-column:1/-1;width:auto}.models td::before{content:attr(data-l);display:block;font-weight:400;font-size:14px;color:var(--muted)}}

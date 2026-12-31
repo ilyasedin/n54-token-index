@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 — 2026-12-31
+A simpler page with three measures.
+- Cheapest, fastest and fewest tokens at the top, one table with all models below.
+- Three AI news items on the page.
+- Task prices, chart, method and API are closed until you open them.
+- API: seconds and tokens added, plus one line per model in /v1/index.
+
 ## v0.2.0 — 2026-12-31
 Measuring is on.
 - The first run starts by itself within minutes.
