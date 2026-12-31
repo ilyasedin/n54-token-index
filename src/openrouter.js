@@ -2,7 +2,7 @@ import { median } from "./aggregate.js";
 
 const BASE = "https://openrouter.ai/api/v1";
 const headers = (env) => ({ Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, "Content-Type": "application/json", "X-Title": "Token Index" });
-export const MAX_OUTPUT = 6000;
+export const MAX_OUTPUT = 12000;
 
 export async function modelPrice(env, id) {
   const r = await fetch(`${BASE}/models/${id}/endpoints`, { headers: headers(env), signal: AbortSignal.timeout(20000) });
@@ -13,11 +13,12 @@ export async function modelPrice(env, id) {
   return { prompt_mid: median(a), completion_mid: median(b), prompt_max: Math.max(...a), completion_max: Math.max(...b) };
 }
 
-export async function ask(env, model, prompt) {
+// maxPrice (USD per token) keeps the request away from providers above the price we reserved.
+export async function ask(env, model, prompt, maxPrice) {
   const t0 = Date.now();
   const r = await fetch(`${BASE}/chat/completions`, {
     method: "POST", headers: headers(env), signal: AbortSignal.timeout(150000),
-    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], max_tokens: MAX_OUTPUT }),
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], max_tokens: MAX_OUTPUT, provider: { max_price: { prompt: maxPrice.prompt * 1e6, completion: maxPrice.completion * 1e6 } } }),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`); // never store the body: it may echo account details
   const j = await r.json();

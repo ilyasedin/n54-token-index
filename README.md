@@ -2,13 +2,14 @@
 
 What the same everyday task costs on different AI models. A fixed basket of 5 tasks runs on 5 models through OpenRouter; code checks each answer; the site and a free read-only API show the prices in euros per 1,000 runs.
 
-- Status: v0.3.0, sample data until the first real run is finished. Not indexed by search engines (`public/_headers`).
+- Status: v0.4.0, sample data until the first real run is finished. Not indexed by search engines (`public/_headers`).
 - Page: `public/`. Worker: `src/`. Database: Cloudflare D1 `n54-token-index-db`, schema in `migrations/`.
 
 ## Method
 - Each model does each task 3 times. The price is the median of what OpenRouter billed (`usage.cost`), converted at the ECB rate. A task is passed when most answers pass.
 - Also measured: seconds from question to full answer, and output tokens (thinking included). `/v1/index` gives one line per model.
 - Index = sum of the lowest passing price per task. No index is shown if a task has no passing model.
+- Basket `2027-2` (from January 2027) has a harder contract, code and invoice task. A new basket starts a new index series.
 - Prices are checked every day. A run starts every Thursday, and when a model is new or its middle price moves more than 10% (at most once every 3 days). A run where over 30% of calls failed is not published.
 - The tasks and checks were written with Claude (Anthropic), whose models are also measured. No AI model judges answers; all checks are in `src/tasks.js`.
 

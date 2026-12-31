@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0 — 2026-12-31
+Harder tasks (basket 2027-2), used from the next run.
+- Contract: three parts that overrule each other, six calculated answers.
+- Invoice: find the wrong line and correct everything that follows from it.
+- Code: shelf codes with exceptions, checked on more than 1,000 cases.
+- A new basket starts a new index series.
+- Longer answers allowed; requests skip providers above the reserved price.
+
 ## v0.3.0 — 2026-12-31
 A simpler page with three measures.
 - Cheapest, fastest and fewest tokens at the top, one table with all models below.

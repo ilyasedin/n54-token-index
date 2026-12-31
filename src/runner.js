@@ -1,5 +1,5 @@
 import { MODELS } from "./models.js";
-import { TASKS } from "./tasks.js";
+import { BASKET, TASKS } from "./tasks.js";
 import { aggregate, indexOf } from "./aggregate.js";
 import { ask, modelPrice, usdPerEur, MAX_OUTPUT } from "./openrouter.js";
 
@@ -10,7 +10,7 @@ export const budget = (env) => { const n = Number(env.BUDGET_EUR_PER_DAY); retur
 
 export async function startRun(env, reason) {
   // The unique index allows one open run at a time; OR IGNORE makes a second start harmless.
-  const run = await env.DB.prepare("INSERT OR IGNORE INTO runs (started_at, reason) VALUES (?, ?) RETURNING id").bind(new Date().toISOString(), reason).first();
+  const run = await env.DB.prepare("INSERT OR IGNORE INTO runs (started_at, reason, basket) VALUES (?, ?, ?) RETURNING id").bind(new Date().toISOString(), reason, BASKET).first();
   if (!run) return null;
   const jobs = [];
   for (let rep = 1; rep <= REPS; rep++) for (const t of TASKS) for (const m of MODELS) jobs.push([m.id, t.id, rep]);
@@ -54,7 +54,7 @@ export async function tick(env, now = new Date()) {
       .bind(run.id, new Date(now - 3 * 864e5).toISOString(), run.started_at),
   ]);
   const fx = await env.DB.prepare("SELECT usd_per_eur FROM fx ORDER BY day DESC LIMIT 1").first("usd_per_eur");
-  const prices = (await env.DB.prepare("SELECT model_id, prompt_max, completion_max FROM prices p WHERE day = (SELECT MAX(day) FROM prices WHERE model_id = p.model_id)").all()).results;
+  const prices = (await env.DB.prepare("SELECT model_id, prompt_mid, completion_mid FROM prices p WHERE day = (SELECT MAX(day) FROM prices WHERE model_id = p.model_id)").all()).results;
   if (!fx) return;
   for (let i = 0; i < JOBS_PER_TICK; i++) if (!(await oneJob(env, run.id, fx, prices, day(now)))) break;
   await finish(env, run.id);
@@ -69,7 +69,9 @@ async function oneJob(env, runId, fx, prices, today) {
 
   // Reserve the worst case first, in one statement, so parallel ticks cannot pass the limit together.
   // One token per character is far more than any model uses for this text.
-  const worst = (task.prompt.length * price.prompt_max + MAX_OUTPUT * price.completion_max) * 1.1 / fx;
+  // The request itself refuses providers above maxPrice, so the reservation is a real ceiling.
+  const maxPrice = { prompt: price.prompt_mid * 1.3, completion: price.completion_mid * 1.3 };
+  const worst = (task.prompt.length * maxPrice.prompt + MAX_OUTPUT * maxPrice.completion) * 1.1 / fx;
   const call = await env.DB.prepare("INSERT INTO calls (job_id, day, reserved_eur) SELECT ?1, ?2, ?3 WHERE (SELECT COALESCE(SUM(COALESCE(cost_eur, reserved_eur)), 0) FROM calls WHERE day = ?2) + ?3 <= ?4 RETURNING id")
     .bind(job.id, today, worst, budget(env)).first();
   if (!call) {
@@ -77,7 +79,7 @@ async function oneJob(env, runId, fx, prices, today) {
     return false; // day limit reached, go on tomorrow
   }
   try {
-    const a = await ask(env, job.model_id, task.prompt);
+    const a = await ask(env, job.model_id, task.prompt, maxPrice);
     const eur = a.costUsd / fx;
     await env.DB.batch([
       env.DB.prepare("UPDATE calls SET cost_eur = ? WHERE id = ?").bind(eur, call.id),

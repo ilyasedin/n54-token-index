@@ -7,7 +7,7 @@ import { daily, spend, startRun, tick } from "../src/runner.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
-  db.exec(["0001_init", "0002_mid_prices", "0003_time_tokens"].map((f) => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8")).join("\n"));
+  db.exec(["0001_init", "0002_mid_prices", "0003_time_tokens", "0004_basket"].map((f) => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8")).join("\n"));
   const prepare = (sql, args = []) => ({
     bind: (...a) => prepare(sql, a),
     async all() { return { results: db.prepare(sql).all(...args) }; },
@@ -22,7 +22,7 @@ globalThis.fetch = async (url) => {
   if (String(url).endsWith("/endpoints")) return Response.json({ data: { endpoints: [{ pricing: { prompt: "0.000002", completion: "0.00001" } }] } });
   calls++;
   if (broken) return new Response("no", { status: 500 });
-  return Response.json({ choices: [{ message: { content: "/^[A-Z]{2}-\\d{4}-[A-HJ-NP-Z]$/" } }], usage: { cost, prompt_tokens: 10, completion_tokens: 5 } });
+  return Response.json({ choices: [{ message: { content: "/^(?:A(?!13(?!\\d))(?:[1-9]|[1-5]\\d|60)(?:\\/L[1-9])?|[B-G](?!13(?!\\d))(?:[1-9]\\d?|1[01]\\d|120)(?:\\/L[1-9])?|H(?!13(?!\\d))(?:[1-9]\\d?|1[01]\\d|120)\\/L[1-9])$/" } }], usage: { cost, prompt_tokens: 10, completion_tokens: 5 } });
 };
 const setup = (limit) => { calls = 0; cost = 0.001; broken = false; return { DB: d1(), OPENROUTER_API_KEY: "test", BUDGET_EUR_PER_DAY: limit }; };
 const count = (env, s) => env.DB.raw.prepare("SELECT COUNT(*) n FROM jobs WHERE status = ?").get(s).n;

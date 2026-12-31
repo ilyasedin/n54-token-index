@@ -1,12 +1,12 @@
 import { MODELS } from "./models.js";
-import { TASKS, BASKET } from "./tasks.js";
+import { TASKS } from "./tasks.js";
 import { sample } from "./sample.js";
 
 const tasks = TASKS.map(({ id, name }) => ({ id, name }));
 const per1000 = (x) => (x == null ? null : Number((x * 1000).toPrecision(6)));
 
 async function load(env) {
-  const history = (await env.DB.prepare("SELECT id, finished_at, index_eur FROM runs WHERE status = 'done' ORDER BY id DESC LIMIT 104").all()).results.reverse();
+  const history = (await env.DB.prepare("SELECT id, finished_at, index_eur, basket FROM runs WHERE status = 'done' ORDER BY id DESC LIMIT 104").all()).results.reverse();
   if (!history.length) return sample();
   const results = (await env.DB.prepare("SELECT model_id, task_id, cost_eur, passed, samples, ms, tokens_out FROM results WHERE run_id = ?").bind(history.at(-1).id).all()).results;
   const ids = [...new Set(results.map((r) => r.model_id))];
@@ -24,10 +24,12 @@ function perModel(d) {
 }
 
 export function views(d) {
-  const base = { sample: d.sample, basket: BASKET, currency: "EUR", unit: "euros per 1,000 runs", updated: d.history.at(-1).finished_at };
+  // A new basket starts a new series: prices of different tasks cannot be compared.
+  const now = d.history.at(-1), before = d.history.at(-2);
+  const base = { sample: d.sample, basket: now.basket, currency: "EUR", unit: "euros per 1,000 runs", updated: now.finished_at };
   return {
-    "/v1/index": { ...base, index: per1000(d.history.at(-1).index_eur), previous: per1000(d.history.at(-2)?.index_eur), models: perModel(d) },
-    "/v1/history": { ...base, history: d.history.map((h) => ({ date: h.finished_at.slice(0, 10), index: per1000(h.index_eur) })) },
+    "/v1/index": { ...base, index: per1000(now.index_eur), previous: before?.basket === now.basket ? per1000(before.index_eur) : null, models: perModel(d) },
+    "/v1/history": { ...base, history: d.history.map((h) => ({ date: h.finished_at.slice(0, 10), index: per1000(h.index_eur), basket: h.basket })) },
     "/v1/results": { ...base, models: d.models, tasks, results: d.results.map((r) => ({ model: r.model_id, task: r.task_id, price: per1000(r.cost_eur), passed: r.passed == null ? null : !!r.passed, seconds: r.ms == null ? null : r.ms / 1000, tokens: r.tokens_out ?? null, samples: r.samples })) },
   };
 }
@@ -56,7 +58,7 @@ export async function api(request, env, ctx, url) {
   let res;
   if (url.pathname.endsWith(".csv")) {
     const d = v[url.pathname.slice(0, -4)];
-    const rows = d.history ? [["date", "index_eur_per_1000", "sample"], ...d.history.map((h) => [h.date, h.index, d.sample])]
+    const rows = d.history ? [["date", "index_eur_per_1000", "basket", "sample"], ...d.history.map((h) => [h.date, h.index, h.basket, d.sample])]
       : [["model", "task", "price_eur_per_1000", "seconds", "tokens", "passed", "sample"], ...d.results.map((r) => [r.model, r.task, r.price, r.seconds, r.tokens, r.passed, d.sample])];
     res = new Response(csv(rows), { headers: { ...headers, "Content-Type": "text/csv; charset=utf-8" } });
   } else res = Response.json(v[url.pathname], { headers });

@@ -1,6 +1,6 @@
 // The basket. Inputs are fixed: changing one breaks comparison with older runs, so bump BASKET.
 // Every check is plain code. No AI model judges another. All companies and people are invented.
-export const BASKET = "2027-1";
+export const BASKET = "2027-2";
 
 const parseJson = (text) => {
   const m = text.match(/\{[\s\S]*\}/);
@@ -33,35 +33,68 @@ Spending was 84,000 euros against a budget of 90,000 euros. Cleaning cost more t
 
 For next quarter the team asks for one decision: approve 15,000 euros to turn the archive room into three small call rooms. The work would take two weeks and could start as soon as the paper archive has moved to the external store. If approval comes after the end of the month, the contractor's next free slot is in September.`;
 
-const CONTRACT = `SERVICE AGREEMENT between Brightwater Cleaning BV ("Supplier") and Oakfield Design NV ("Client")
+const CONTRACT = `CLEANING SERVICES between Brightwater Cleaning BV ("Supplier") and Oakfield Design NV ("Client")
 
-1. Term. This Agreement starts on 1 February 2027 and runs for an initial term of 24 months. It then renews automatically for successive periods of 12 months unless either party gives written notice at least 90 days before the end of the current term.
-2. Fees. The Client pays 1,850 euros per month, excluding VAT. Invoices are payable within 30 days. The Supplier may raise the fee once per calendar year by no more than 4 percent, with 60 days' written notice.
-3. Late payment. Late amounts bear interest at 8 percent per year. After 45 days of non-payment the Supplier may suspend the services.
-4. Service. The Supplier cleans the premises on every working day before 08:00. If a visit is missed, the Client receives a credit of 5 percent of the monthly fee per missed visit, up to 20 percent per month.
-5. Liability. Each party's total liability in a contract year is limited to 10,000 euros. This limit does not apply to wilful misconduct or personal injury.
-6. Termination for cause. Either party may end this Agreement if the other commits a material breach and does not repair it within 21 days of written notice.
-7. Keys. The Supplier reports a lost key on the same day and pays for replacing the locks.
-8. Law. This Agreement is governed by Belgian law. The courts of Leuven have jurisdiction.`;
+PART A. GENERAL CONDITIONS
+A1. If the parts of this contract conflict, Part C (Amendment) prevails over Part B (Special Conditions), and Part B prevails over Part A. A clause that is not changed stays in force.
+A2. The contract starts on 1 February 2027 and has an initial term of 24 months. It then renews for periods of 12 months, unless a party gives written notice no later than 90 days before the last day of the current term.
+A3. The fee is due per calendar month. All amounts exclude VAT.
+A4. The Supplier may raise the fee once per calendar year, on 1 January, by no more than 5 percent. The first increase is possible on 1 January 2028.
+A5. For each missed visit the Client receives a credit of 5 percent of the monthly fee that applies in that month, up to 20 percent of that fee per month.
+A6. The Supplier's liability is limited to 10,000 euros per event. No limit applies to wilful misconduct or personal injury.
+A7. A party may end the contract if the other party commits a material breach and does not repair it within 21 days of written notice.
+A8. The Supplier reports a lost key on the same day.
+A9. Belgian law applies. The courts of Leuven have jurisdiction.
 
-const INVOICE = `NOORDLICHT KANTOOR                    INVOICE
-Kade 14, 2000 Antwerpen               No. NK-2027-0318
-                                      Date 05/02/2027 (dd/mm/yyyy)
-Bill to: Oakfield Design NV           Payment term: 30 days
+PART B. SPECIAL CONDITIONS
+B1. The initial term is 36 months.
+B2. The notice period in A2 is 120 days for both parties.
+B3. The fee is 2,400 euros per month for floors 1 and 2.
+B4. The yearly increase in A4 is limited to 4 percent.
+B5. The monthly maximum of the credits in A5 is 15 percent.
+B6. The limit in A6 is replaced by twelve times the monthly fee that applies on the day of the event.
+
+PART C. AMENDMENT No. 1, signed 14 May 2027
+C1. From 1 July 2027 the Supplier also cleans floor 3 for an extra 350 euros per month. This extra amount is part of the monthly fee.
+C2. The extra amount for floor 3 may not be raised before 1 January 2029.
+C3. For notice given by the Supplier, the period is 100 days. Nothing changes for the Client.
+C4. The first missed visit in a calendar month gives no credit.
+C5. The limit in B6 does not apply to loss caused by a lost key.`;
+
+const INVOICE = `NOORDLICHT KANTOOR                        INVOICE
+Kade 14, 2000 Antwerpen                   No. NK-2027-0318
+Bill to: Oakfield Design NV               Date 05/02/2027 (dd/mm/yyyy)
 Your ref: PO 7741
 
-Description               Qty   Unit price     Amount
-Desk chair Fjord           12       189.00   2,268.00
-Desk lamp Lumi             20        34.50     690.00
-Delivery                    1        75.00      75.00
-Discount, late delivery                       -150.00
+Line  Description                 Qty   Unit price     Amount   VAT
+1     Desk chair Fjord             12       189.00   2,268.00   21%
+2     Desk lamp Lumi               20        34.50     690.00   21%
+3     Monitor arm Flex             15        62.40     963.00   21%
+4     Book "Healthy at your desk"  25        18.00     450.00    6%
+5     Delivery                      1        75.00      75.00   21%
+      Discount 5% on lines 1 to 3                    -196.05   21%
 
-Subtotal                                     2,883.00
-VAT 21%                                        605.43
-TOTAL EUR                                    3,488.43`;
+Net at 21%                                           3,799.95
+Net at 6%                                              450.00
+VAT 21%                                                797.99
+VAT 6%                                                  27.00
+Total including VAT                                  5,074.94
+Deposit already paid                                -1,000.00
+AMOUNT DUE EUR                                       4,074.94
 
-const VALID = ["AB-1234-X", "ZZ-0000-A", "QW-9071-K"];
-const INVALID = ["ab-1234-X", "AB-123-X", "AB-12345-X", "ABC-1234-X", "AB1234X", "AB-1234-", " AB-1234-X", "AB-1234-XY", "AB-1234-I", "AB-1234-O"];
+Payment: no later than the last day of the month that follows the month of the invoice date.`;
+
+// The rules of the code task, written once in plain code. The model's pattern must agree on every case.
+export function shelfCode(aisle, shelf, level) {
+  if (!/^[A-H]$/.test(aisle) || !/^[1-9]\d{0,2}$/.test(shelf) || !(level === "" || /^\/L[1-9]$/.test(level))) return false;
+  const n = Number(shelf);
+  return n <= (aisle === "A" ? 60 : 120) && n !== 13 && !(aisle === "H" && level === "");
+}
+export const CASES = ["A", "B", "G", "H", "I", "a", ""].flatMap((a) =>
+  ["", "0", "1", "01", "9", "10", "12", "13", "14", "59", "60", "61", "70", "99", "100", "109", "113", "119", "120", "121", "130", "200", "1000"].flatMap((n) =>
+    ["", "/L1", "/L9", "/L0", "/L10", "/1", "/L", " "].map((l) => [a + n + l, shelfCode(a, n, l)])));
+
+const near = (a, b) => typeof a === "number" && Math.abs(a - b) < 0.005;
 
 export const TASKS = [
   {
@@ -83,41 +116,47 @@ export const TASKS = [
   },
   {
     id: "contract", name: "Review a contract",
-    prompt: `Read this contract from the Client's side and answer in JSON only, with exactly these keys:
-last_day_to_give_notice (YYYY-MM-DD; the initial term ends on 31 January 2029, and notice must be given at least 90 days before that date),
-max_monthly_fee_after_first_increase (number, euros excluding VAT),
-max_service_credit_per_month (number, euros, at the starting fee),
-days_to_repair_material_breach (number),
-liability_cap_applies_to_personal_injury (true or false),
-client_can_end_early_without_cause (true or false).\n\n${CONTRACT}`,
+    prompt: `Read this contract and answer in JSON only, with exactly these keys. Dates are YYYY-MM-DD, amounts are numbers in euros without VAT.
+client_last_notice_date: the last day on which the Client can give notice to stop the contract at the end of the initial term
+max_monthly_fee_january_2028: the highest monthly fee the Supplier may charge in January 2028
+total_fees_2027: all monthly fees for the calendar year 2027 together, before credits
+credit_october_2027: the credit for October 2027 if the Supplier misses five visits in that month
+liability_flood_october_2027: what the Supplier must pay at most for one flood in October 2027 that it caused by simple carelessness, with 50,000 euros of damage to furniture
+liability_lost_key_october_2027: the same, for a break-in with a key the Supplier lost, with 50,000 euros of loss\n\n${CONTRACT}`,
     check(t) {
       const j = parseJson(t);
-      return !!j && same(j.last_day_to_give_notice, "2028-11-02") && Number(j.max_monthly_fee_after_first_increase) === 1924 &&
-        Number(j.max_service_credit_per_month) === 370 && Number(j.days_to_repair_material_breach) === 21 &&
-        same(j.liability_cap_applies_to_personal_injury, false) && same(j.client_can_end_early_without_cause, false);
+      return !!j && same(j.client_last_notice_date, "2029-10-03") && near(j.max_monthly_fee_january_2028, 2846) && near(j.total_fees_2027, 28500) &&
+        near(j.credit_october_2027, 412.5) && near(j.liability_flood_october_2027, 33000) && near(j.liability_lost_key_october_2027, 50000);
     },
   },
   {
     // Workers cannot safely execute code written by a model. A pattern can be tested without executing code.
     id: "code", name: "Write a code pattern",
-    prompt: `Write one JavaScript regular expression that matches a whole product code and nothing else. A code is: two capital letters A-Z, a hyphen, four digits, a hyphen, one capital letter A-Z that is not I or O. Example: AB-1234-X. Reply with the pattern only, in the form /pattern/ without flags.`,
+    prompt: `Write one JavaScript regular expression that matches a whole shelf code and nothing else. The rules:
+1. A code is an aisle letter A to H, then a shelf number, then optionally a level.
+2. The shelf number is 1 to 120, without leading zeros. In aisle A it is 1 to 60.
+3. Shelf number 13 does not exist in any aisle.
+4. A level is written as /L followed by one digit 1 to 9.
+5. In aisle H the level is required.
+Valid: B7, A60/L2, H120/L9. Not valid: A61, H5, C013, B13/L1.
+Reply with the pattern only, in the form /pattern/ without flags.`,
     check(t) {
       const s = t.replace(/```\w*/g, "").trim();
-      const m = s.match(/^\/(.{1,200})\/$/);
+      const m = s.match(/^\/(.{1,400})\/$/);
       if (!m) return false;
       try {
         const r = new RegExp(m[1]);
-        return VALID.every((v) => r.test(v)) && !INVALID.some((v) => r.test(v));
+        return CASES.every(([code, ok]) => r.test(code) === ok);
       } catch { return false; }
     },
   },
   {
-    id: "invoice", name: "Extract data from an invoice",
-    prompt: `Extract data from this invoice. Answer in JSON only, with exactly these keys: invoice_number, invoice_date (YYYY-MM-DD), due_date (YYYY-MM-DD, invoice date plus the payment term), purchase_order (digits only), subtotal (number), vat (number), total (number), chairs_ordered (number).\n\n${INVOICE}`,
+    id: "invoice", name: "Check an invoice",
+    prompt: `This invoice contains one wrong line amount. The mistake runs through to the discount, the VAT and the totals. Quantities, unit prices and percentages are right. Work out the correct figures, rounded to cents. Answer in JSON only, with exactly these keys: wrong_line (number), correct_line_amount (number), correct_discount (number, positive), correct_vat_21 (number), correct_total_including_vat (number), correct_amount_due (number), overcharged (number), pay_by (YYYY-MM-DD).\n\n${INVOICE}`,
     check(t) {
       const j = parseJson(t);
-      return !!j && same(j.invoice_number, "NK-2027-0318") && same(j.invoice_date, "2027-02-05") && same(j.due_date, "2027-03-07") &&
-        same(j.purchase_order, "7741") && Number(j.subtotal) === 2883 && Number(j.vat) === 605.43 && Number(j.total) === 3488.43 && Number(j.chairs_ordered) === 12;
+      return !!j && near(j.wrong_line, 3) && near(j.correct_line_amount, 936) && near(j.correct_discount, 194.7) && near(j.correct_vat_21, 792.6) &&
+        near(j.correct_total_including_vat, 5043.9) && near(j.correct_amount_due, 4043.9) && near(j.overcharged, 31.04) && same(j.pay_by, "2027-03-31");
     },
   },
 ];

@@ -6,8 +6,8 @@
 <title>Token Index</title>
 <meta name="description" content="Which AI does everyday work cheapest and fastest? Measured every week.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css?v=0.3.0">
-<script src="/app.js?v=0.3.0" defer></script>
+<link rel="stylesheet" href="/style.css?v=0.4.0">
+<script src="/app.js?v=0.4.0" defer></script>
 </head>
 <body>
 <header><div class="wrap mast"><div><h1>Token Index</h1><p class="tagline">Which AI does everyday work cheapest and fastest?</p></div><div class="meta"><span class="sample" id="sample" hidden>Sample data</span><span class="muted">Measured <time id="updated">–</time></span></div></div></header>
@@ -34,7 +34,7 @@
 <div class="mobile-rates"><label for="task">Choose a task</label><select id="task"></select><ol id="rates" class="rates"></ol></div></details>
 <details><summary>The index over time</summary><p>Now <strong id="index">–</strong> <span id="delta"></span></p><p class="muted">The five tasks 1,000 times, each on the cheapest model that passed it.</p>
 <figure class="chart"><svg id="trend" role="img" aria-label="Index over time" height="224"></svg></figure><ol id="weeks"></ol></details>
-<details><summary>How we measure</summary><p>Every model gets the same five tasks, three times each: translate an email, summarise a report, review a contract, write a code pattern and read an invoice. We take the middle value of the three. Prices are what we were billed, in euros at the European Central Bank rate.</p><p>Fixed rules in code check each answer. We measure every week, and again after a clear price change.</p></details>
+<details><summary>How we measure</summary><p>Every model gets the same five tasks, three times each: translate an email, summarise a report, review a contract, write a code pattern and check an invoice. We take the middle value of the three. Prices are what we were billed, in euros at the European Central Bank rate.</p><p>Fixed rules in code check each answer. We measure every week, and again after a clear price change. When the tasks change, the index starts again.</p></details>
 <details><summary>Free API</summary><p>No key needed, up to 60 requests a minute. Add .csv to history or results for a spreadsheet file.</p><pre><code>GET /v1/index
 GET /v1/history
 GET /v1/results</code></pre></details>

@@ -62,8 +62,8 @@ function showResults({ models, tasks, results }) {
   picker.addEventListener("change", show); show();
 }
 
-function showHistory({ history }) {
-  const pts = history.filter((h) => h.index != null).slice(-26), svg = $("trend");
+function showHistory({ history, basket }) {
+  const pts = history.filter((h) => h.index != null && h.basket === basket).slice(-26), svg = $("trend");
   $("weeks").replaceChildren(...pts.map((p) => el("li", { textContent: `${date(p.date)} · ${money(p.index)}` })));
   if (!pts.length) return;
   svg.setAttribute("aria-label", `Index from ${money(pts[0].index)} on ${date(pts[0].date)} to ${money(pts.at(-1).index)} on ${date(pts.at(-1).date)}. All values are listed below.`);
